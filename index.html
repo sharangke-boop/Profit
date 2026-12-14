@@ -513,7 +513,7 @@ function filtered(){
   const a=$('f1').value,b=$('f2').value,q=$('fq').value,n=($('qs').value||'').trim().toLowerCase();
   return S.sales.filter(s=>(!a||s.date>=a)&&(!b||s.date<=b)&&(!q||s.platform==q)&&(!n||s.buyer.toLowerCase().includes(n))).sort(ordCmp(S.sales));
 }
-function ordCmp(A){const ix=new Map(A.map((o,i)=>[o,i]));return(x,y)=>y.date.localeCompare(x.date)||ix.get(y)-ix.get(x)}
+function ordCmp(A){const ix=new Map(A.map((o,i)=>[o,i]));return(x,y)=>x.date.localeCompare(y.date)||ix.get(x)-ix.get(y)}
 function renderStores(){
   const names=[...new Set([...PL,...S.sales.map(x=>x.platform),...S.expenses.map(e=>e.platform).filter(Boolean)])];
   $('stores').innerHTML=`<button class="sbtn" onclick="togStores(event)"><span>${esc(STORE||'Semua toko')}</span><span>▾</span></button><div class="smenu">${['',...names].map(n=>`<button class="smi${STORE==n?' on':''}" data-s="${esc(n)}" onclick="pickStore(this.dataset.s)">${n?esc(n):'Semua toko'}</button>`).join('')}</div>`;
