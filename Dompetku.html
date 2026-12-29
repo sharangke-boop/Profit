@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dompetku</title>
 <meta name="claude:search" content="Dompetku adalah aplikasi pencatat pengeluaran berbahasa Indonesia. Pengguna mencatat belanja, mengatur anggaran bulanan, melihat laporan per kategori, dan mencadangkan data. Tampilannya seperti aplikasi HP dengan tab bawah.">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Playfair+Display:wght@400;600;800&family=Cormorant+Garamond:wght@500;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f5f4;--card:#fff;--ink:#10231f;--mute:#62736e;--line:#e1e8e5;--brand:#0d5c4a;--on:#fff;--gold:#f2b84b;--bad:#c2412d}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1614;--card:#17221f;--ink:#e8f1ee;--mute:#93a6a0;--line:#263531;--brand:#2a9d7f;--on:#04140f;--bad:#f07a66;color-scheme:dark}}
@@ -74,6 +74,16 @@ button:active{transform:scale(.96)}button{transition:transform .12s}
 .ring{width:130px;height:130px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle,#0000 52%,#000 53%);mask:radial-gradient(circle,#0000 52%,#000 53%)}
 .donut p i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 dialog{border-radius:30px}dialog::backdrop{backdrop-filter:blur(6px)}
+nav{background:color-mix(in srgb,var(--card) 22%,transparent);backdrop-filter:blur(14px) saturate(190%);-webkit-backdrop-filter:blur(14px) saturate(190%)}
+nav button{font-size:11px;padding:8px 0;min-width:0}
+body{font-family:var(--font,"Plus Jakarta Sans"),sans-serif}
+:root:root[data-skin=emas]{--bg:#0b0b0c;--card:#1a1916;--ink:#f6efdc;--mute:#ada48b;--line:#3a3424;--brand:#d4af37;--on:#161204;--gold:#f0d98a;--hero:linear-gradient(140deg,#0c0c0c,#2b2413 55%,#8a6d1d);color-scheme:dark}
+:root:root[data-skin=safir]{--bg:#070c1f;--card:#131b38;--ink:#e9edff;--mute:#98a3cc;--line:#28335c;--brand:#7d97ff;--on:#070c1f;--gold:#cfd8ff;--hero:linear-gradient(140deg,#0b1437,#1e3a8a 55%,#5b7cfa);color-scheme:dark}
+:root:root[data-skin=rose]{--bg:#fbf1ee;--card:#fff;--ink:#3d2227;--mute:#8d6a70;--line:#efd9d5;--brand:#9d5460;--on:#fff;--gold:#e8b4a0;--hero:linear-gradient(140deg,#6e3440,#b76e79 60%,#d9a08f);color-scheme:light}
+:root:root[data-skin=marun]{--bg:#17060a;--card:#2a0d15;--ink:#fbeee6;--mute:#c29d9b;--line:#4a1f29;--brand:#d9b24c;--on:#220a0f;--gold:#f1d27a;--hero:linear-gradient(140deg,#3b0a16,#7a1730 60%,#a8812a);color-scheme:dark}
+.hero{background:var(--hero,linear-gradient(140deg,#072f27,#0f7a62 55%,#3a6fd8))}
+:root[data-skin]:not([data-skin=zamrud]) body{background:radial-gradient(circle at 0 10%,color-mix(in srgb,var(--brand) 30%,transparent),transparent 45%),radial-gradient(circle at 100% 70%,color-mix(in srgb,var(--gold) 28%,transparent),transparent 45%),var(--bg);background-attachment:fixed}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick button{padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 60%,transparent)}.pick [aria-pressed=true]{border:2px solid var(--brand);font-weight:800}.pick i{display:block;height:30px;border-radius:10px;margin-bottom:6px}
 </style></head><body>
 <main id="app"></main>
 <button class="fab" id="add">+ Catat</button>
@@ -93,6 +103,8 @@ dialog{border-radius:30px}dialog::backdrop{backdrop-filter:blur(6px)}
 <script>
 const CATS={Makan:'🍜',Transport:'🛵',Belanja:'🛒',Tagihan:'🧾',Kesehatan:'💊',Hiburan:'🎬',Usaha:'📦',Lainnya:'✨'};
 const $=s=>document.querySelector(s);
+const SKINS={zamrud:['Zamrud','#0f7a62'],emas:['Hitam Emas','linear-gradient(135deg,#111,#d4af37)'],safir:['Safir Malam','linear-gradient(135deg,#0b1437,#5b7cfa)'],rose:['Rose Gold','linear-gradient(135deg,#f7d9d0,#b76e79)'],marun:['Marun Royal','linear-gradient(135deg,#3b0a16,#c9a227)']};
+const FONTS=['Plus Jakarta Sans','Poppins','Playfair Display','Cormorant Garamond'];
 let S={list:[],budget:0,theme:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('dompetku'))||{})}catch(e){}
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -113,7 +125,7 @@ function rows(a){
  return Object.entries(days).map(([d,l])=>`<h2 class="row"><span>${new Date(d+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})}</span><span>${rp(sum(l))}</span></h2><div class="card">${l.map(x=>`<div class="item row tx"><span class="ic">${CATS[x.cat]||'✨'}</span><span class="grow">${esc(x.note||x.cat)}<small>${esc(x.cat)}</small></span><b>${rp(x.amt)}</b><span class="acts"><button data-id="${+x.id}">✏️ Ubah</button><button data-hapus="${+x.id}">🗑️ Hapus</button></span></div>`).join('')}</div>`).join('')}
 const found=()=>rows(q?inMonth(month).filter(x=>(x.note+' '+x.cat).toLowerCase().includes(q.toLowerCase())):S.list.filter(x=>x.date==day));
 function render(){
- document.documentElement.dataset.theme=S.theme;
+ const R=document.documentElement;R.dataset.theme=S.theme;R.dataset.skin=SKINS[S.skin]?S.skin:'zamrud';R.style.setProperty('--font',`"${FONTS.includes(S.font)?S.font:FONTS[0]}"`);
  const a=inMonth(month),t=sum(a),name=new Date(month+'-01T00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
  let h=`<header><small>Catatan Keuangan</small><h1>Dompetku</h1></header><div class="row month"><button data-m="-1" aria-label="Bulan sebelumnya">‹</button><b>${name}</b><button data-m="1" aria-label="Bulan berikutnya">›</button></div>`;
  if(tab=='Beranda'){
@@ -122,13 +134,17 @@ function render(){
  }else if(tab=='Laporan'){
   const prev=sum(inMonth(shift(month,-1))),by=Object.keys(CATS).map(c=>[c,sum(a.filter(x=>x.cat==c))]).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]);
   h+=`<section class="hero"><small>Total Bulan Ini</small><b>${rp(t)}</b><small>${prev?(t>prev?'Naik ':'Turun ')+rp(Math.abs(t-prev))+' dari bulan lalu':'Belum ada data bulan lalu'}</small></section><h2>Per Kategori</h2>${t?donut(by,t):''}<div class="card">${by.map(([c,v])=>`<div class="item row"><span class="ic">${CATS[c]}</span><div class="grow"><div class="row"><span>${c}</span><b>${rp(v)}</b></div><div class="bar"><i style="width:${v/t*100}%"></i></div><small>${Math.round(v/t*100)}% dari total</small></div></div>`).join('')||'<div class="empty">Belum ada pengeluaran di bulan ini.</div>'}</div>`;
+ }else if(tab=='Riwayat'){
+  h+=`<section class="hero"><small>${a.length} Transaksi</small><b>${rp(t)}</b></section>${rows(a)}`;
+ }else if(tab=='Anggaran'){
+  const left=S.budget-t;
+  h+=`<section class="hero"><small>${!S.budget?'Belum Ada Anggaran':left<0?'Lewat Anggaran':'Sisa Anggaran'}</small><b>${rp(S.budget?Math.abs(left):0)}</b>${S.budget?`<div class="bar"><i style="width:${Math.min(100,t/S.budget*100)}%"></i></div><small>Terpakai ${Math.round(t/S.budget*100)}% (${rp(t)})</small>`:''}</section><h2>Anggaran Bulanan (Rp)</h2><input id="budget" inputmode="numeric" value="${S.budget||''}" placeholder="Misal: 3000000">`;
  }else{
-  h=`<h2>Anggaran Bulanan (Rp)</h2><input id="budget" inputmode="numeric" value="${S.budget||''}" placeholder="Misal: 3000000">
-  <h2>Tampilan</h2><button class="btn ghost" id="theme">Ganti Mode Terang / Gelap</button>
+  h=`<h2>Tema Mewah</h2><div class="pick">${Object.entries(SKINS).map(([k,[n,c]])=>`<button data-skin="${k}" aria-pressed="${k==(S.skin||'zamrud')}"><i style="background:${c}"></i>${n}</button>`).join('')}</div><h2>Jenis Huruf</h2><div class="pick">${FONTS.map(f=>`<button data-font="${f}" style="font-family:'${f}'" aria-pressed="${f==(S.font||FONTS[0])}">${f}</button>`).join('')}</div><h2>Tampilan</h2><button class="btn ghost" id="theme">Ganti Mode Terang / Gelap</button>
   <h2>Cadangan Excel</h2><button class="btn" id="exp">Simpan ke Excel</button><h2>Pulihkan Dari Excel</h2><input type="file" id="file" accept=".xlsx">`;
  }
  $('#app').innerHTML=h;
- $('#nav').innerHTML=[['Beranda',ico('M3 11l9-8 9 8M5 10v10h14V10')],['Laporan',ico('M5 20v-8M12 20V4M19 20v-11')],['Atur',ico('M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4')]].map(([n,i])=>`<button data-t="${n}" aria-current="${n==tab}">${i}<br>${n}</button>`).join('');
+ $('#nav').innerHTML=[['Beranda',ico('M3 11l9-8 9 8M5 10v10h14V10')],['Riwayat',ico('M8 6h12M8 12h12M8 18h12M3 6h1M3 12h1M3 18h1')],['Laporan',ico('M5 20v-8M12 20V4M19 20v-11')],['Anggaran',ico('M3 7h18v12H3zM3 7l13-3v3M16 13h2')],['Atur',ico('M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4')]].map(([n,i])=>`<button data-t="${n}" aria-current="${n==tab}">${i}<br>${n}</button>`).join('');
  $('#add').hidden=tab=='Atur';
 }
 function ico(d){return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`}
@@ -159,6 +175,8 @@ $('#app').onclick=e=>{
  if(b.dataset.d)go(+b.dataset.d);
  else if(b.dataset.m){month=shift(month,+b.dataset.m);const t=iso(new Date());day=t.startsWith(month)?t:month+'-01';render()}
  else if(b.dataset.id)open(S.list.find(x=>x.id==b.dataset.id));
+ else if(b.dataset.skin){S.skin=b.dataset.skin;save();render()}
+ else if(b.dataset.font){S.font=b.dataset.font;save();render()}
  else if(b.id=='theme'){const dark=S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;S.theme=dark?'light':'dark';save();render()}
  else if(b.dataset.hapus)ask('Hapus catatan ini?',()=>{S.list=S.list.filter(y=>y.id!=b.dataset.hapus);save();render()});
  else if(b.id=='exp')backup();
@@ -182,13 +200,14 @@ let sx=null,sy=0;
 $('#app').addEventListener('touchstart',e=>{sx=e.target.closest('#geser')&&e.touches.length==1?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
 $('#app').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
 $('#app').onchange=async e=>{
+ if(e.target.id=='budget')return render();
  if(e.target.id!='file'||!e.target.files[0])return;
  try{
   const wb=XLSX.read(await e.target.files[0].arrayBuffer());
   const list=XLSX.utils.sheet_to_json(wb.Sheets.Pengeluaran).map((r,i)=>({id:+r.ID||Date.now()+i,date:String(r.Tanggal),cat:CATS[r.Kategori]?r.Kategori:'Lainnya',note:String(r.Catatan||''),amt:+r.Nominal}));
   if(!list.length||!list.every(x=>x.amt>0&&/^\d{4}-\d\d-\d\d$/.test(x.date)))throw 0;
   const bs=wb.Sheets.Anggaran,budget=bs?+XLSX.utils.sheet_to_json(bs)[0]?.Anggaran||0:S.budget;
-  ask('Ganti semua data dengan isi file ini ('+list.length+' catatan)?',()=>{S={list,budget,theme:S.theme};save();render();toast('Data dipulihkan')});
+  ask('Ganti semua data dengan isi file ini ('+list.length+' catatan)?',()=>{S={...S,list,budget};save();render();toast('Data dipulihkan')});
  }catch(err){toast('File Excel tidak sesuai format cadangan')}
  e.target.value='';
 };
